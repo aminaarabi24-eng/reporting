@@ -80,31 +80,6 @@
             opacity: 0; transition: opacity 0.35s ease; will-change: left, top;
         }
 
-        .navbar { position: sticky; top: 0; z-index: 100; background: rgba(255, 255, 255, 0.84);
-            backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border-bottom: 1px solid var(--line); box-shadow: 0 4px 24px rgba(11, 42, 111, 0.06);
-        }
-
-        .navbar-inner { max-width: 1380px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-
-        .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink-900); font-weight: 800; font-size: 15.5px; letter-spacing: -0.3px; }
-        .brand-ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; font-size: 16px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32); transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease; }
-        .brand:hover .brand-ico { transform: rotate(-7deg) scale(1.08); box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45); }
-
-        .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-        .btn-nav { display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.9); color: var(--ink-700); font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.25s var(--ease-spring);
-        }
-        .btn-nav:hover { color: var(--blue-600); border-color: var(--line-strong); background: var(--blue-50); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(29, 78, 216, 0.1); }
-        .btn-nav.active { background: linear-gradient(135deg, #12368a, #1d4ed8); border-color: transparent; color: #fff; box-shadow: 0 8px 20px rgba(29, 78, 216, 0.32); }
-        .btn-nav.active:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 12px 24px rgba(29, 78, 216, 0.42); }
-
-        .btn-logout { display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(225, 29, 72, 0.28);
-            background: rgba(255, 241, 242, 0.9); color: #be123c; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.25s var(--ease-spring);
-        }
-        .btn-logout:hover { background: #e11d48; border-color: #e11d48; color: #fff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(225, 29, 72, 0.28); }
-
         .container { position: relative; z-index: 10; max-width: 1180px; margin: 0 auto; padding: 36px 22px 72px; }
 
         .page-header { margin-bottom: 24px; }
@@ -376,7 +351,7 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         @media (max-width: 992px) { .cards-3 { grid-template-columns: 1fr; } .import-grid { grid-template-columns: 1fr; } }
-        @media (max-width: 640px) { .container { padding: 24px 14px 56px; } .navbar-inner { padding: 10px 14px; } .chart-card { padding: 20px 16px; } .chart-stage { height: 280px; } }
+        @media (max-width: 640px) { .container { padding: 24px 14px 56px; } .chart-card { padding: 20px 16px; } .chart-stage { height: 280px; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal, .title-word, .page-meta-row { opacity: 1 !important; transform: none !important; filter: none !important; } }
     </style>
 </head>
@@ -495,46 +470,8 @@
         <div style="font-size:12.5px;color:var(--ink-500);">Lecture et archivage du fichier, veuillez patienter</div>
     </div>
 
-    <!-- NAVBAR -->
-    <nav class="navbar">
-        <div class="navbar-inner">
-            <a href="{{ route('exports.choix') }}" class="brand">
-                <span class="brand-ico"><i class="fa-solid fa-file-excel"></i></span>
-                <span>Gestion des Factures SAV</span>
-            </a>
-
-            <div class="nav-right">
-                <a href="{{ route('exports.choix') }}" class="btn-nav">
-                    <i class="fa-solid fa-house"></i> Accueil
-                </a>
-
-                @if($canKyntus)
-                    <a href="{{ route('exports.index', $kyntusQs) }}" class="btn-nav {{ $isKyntus ? 'active' : '' }}">
-                        <i class="fa-solid fa-chart-line"></i> Exports Kyntus
-                    </a>
-                @endif
-
-                @if($canTesseo)
-                    <a href="{{ route('exports.index', $tesseoQs) }}" class="btn-nav {{ $isTesseo ? 'active' : '' }}">
-                        <i class="fa-solid fa-chart-line"></i> Exports Tesseo
-                    </a>
-                @endif
-
-                @if($isAdmin)
-                    <a href="{{ route('admin.users.index') }}" class="btn-nav">
-                        <i class="fa-solid fa-users-gear"></i> Utilisateurs
-                    </a>
-                @endif
-
-                <form action="{{ route('logout') }}" method="POST" style="margin:0;">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
-                    </button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    {{-- NAVBAR COMMUNE --}}
+    @include('partials.topbar', ['active' => $isTesseo ? 'tesseo' : 'kyntus'])
 
     <!-- MAIN CONTENT -->
     <main class="container">

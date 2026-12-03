@@ -9,6 +9,8 @@ use Illuminate\Validation\Rule;
 
 class AdminUserController extends Controller
 {
+    private const ROLES = ['admin', 'viewer'];
+
     private function ensureAdmin(): void
     {
         abort_unless(auth()->check() && auth()->user()->role === 'admin' && auth()->user()->is_active, 403);
@@ -26,10 +28,10 @@ class AdminUserController extends Controller
         $this->ensureAdmin();
 
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:10', 'confirmed'],
-            'role' => ['required', Rule::in(['admin', 'viewer'])],
+            'name'       => ['required', 'string', 'max:255'],
+            'email'      => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password'   => ['required', 'string', 'min:10'],
+            'role'       => ['required', Rule::in(self::ROLES)],
             'can_kyntus' => ['nullable', 'boolean'],
             'can_tesseo' => ['nullable', 'boolean'],
         ]);
@@ -37,11 +39,11 @@ class AdminUserController extends Controller
         $isAdmin = $data['role'] === 'admin';
 
         User::create([
-            'name' => $data['name'],
-            'email' => strtolower($data['email']),
-            'password' => Hash::make($data['password']),
-            'role' => $data['role'],
-            'is_active' => true,
+            'name'       => $data['name'],
+            'email'      => strtolower($data['email']),
+            'password'   => Hash::make($data['password']),
+            'role'       => $data['role'],
+            'is_active'  => true,
             'can_kyntus' => $isAdmin || $request->boolean('can_kyntus'),
             'can_tesseo' => $isAdmin || $request->boolean('can_tesseo'),
         ]);
@@ -53,10 +55,11 @@ class AdminUserController extends Controller
     {
         $this->ensureAdmin();
 
+        // name / email sont facultatifs : le formulaire de la liste n'envoie que rôle + accès.
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role' => ['required', Rule::in(['admin', 'viewer'])],
+            'name'       => ['sometimes', 'required', 'string', 'max:255'],
+            'email'      => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'role'       => ['required', Rule::in(self::ROLES)],
             'can_kyntus' => ['nullable', 'boolean'],
             'can_tesseo' => ['nullable', 'boolean'],
         ]);
@@ -68,13 +71,15 @@ class AdminUserController extends Controller
 
         $isAdmin = $data['role'] === 'admin';
 
-        $user->update([
-            'name' => $data['name'],
-            'email' => strtolower($data['email']),
-            'role' => $data['role'],
+        $payload = [
+            'role'       => $data['role'],
             'can_kyntus' => $isAdmin || $request->boolean('can_kyntus'),
             'can_tesseo' => $isAdmin || $request->boolean('can_tesseo'),
-        ]);
+        ];
+        if (isset($data['name']))  { $payload['name']  = $data['name']; }
+        if (isset($data['email'])) { $payload['email'] = strtolower($data['email']); }
+
+        $user->update($payload);
 
         return back()->with('success', 'Compte mis à jour.');
     }
@@ -96,7 +101,7 @@ class AdminUserController extends Controller
         $this->ensureAdmin();
 
         $data = $request->validate([
-            'password' => ['required', 'string', 'min:10', 'confirmed'],
+            'password' => ['required', 'string', 'min:10'],
         ]);
 
         $user->update(['password' => Hash::make($data['password'])]);

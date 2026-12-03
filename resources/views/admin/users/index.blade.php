@@ -1,658 +1,673 @@
 <!DOCTYPE html>
-
 <html lang="fr">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des utilisateurs - Reporting Dashboard</title>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Gestion des utilisateurs - Administration</title>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <style>
-:root{
- --bg-base:#eef4ff;--bg-top:#f6f9ff;--white:#fff;--navy-950:#050b1c;--navy-900:#0a1430;
- --blue-700:#133c94;--blue-600:#1d4ed8;--blue-500:#2563eb;--blue-400:#60a5fa;
- --blue-100:#dbeafe;--blue-50:#eff6ff;--ink-900:#0b1c3f;--ink-700:#33486e;--ink-500:#64789c;
- --line:rgba(29,78,216,.13);--line-strong:rgba(29,78,216,.25);--green:#059669;--red:#e11d48;
-}
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg-top),var(--bg-base) 58%,#e6f0ff);color:var(--ink-900);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(37,99,235,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(circle at 50% 35%,#000 30%,transparent 85%)}
-.container{position:relative;z-index:1;max-width:1400px!important;padding:34px 24px 60px!important}
-.header-card{position:relative;display:flex;align-items:center;gap:18px;padding:25px 28px;margin:0 0 22px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 36px rgba(11,42,111,.08);overflow:hidden}
-.header-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#1d4ed8,#60a5fa)}
-.header-icon{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#12368a,#3b82f6);color:#fff;font-size:23px;box-shadow:0 9px 22px rgba(37,99,235,.25)}
-.header-title{margin:0 0 5px;color:var(--ink-900);font-size:25px;font-weight:900;letter-spacing:-.5px}
-.header-subtitle{margin:0;color:var(--ink-500);font-size:13px;line-height:1.6}
-.header-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0}
-.btn-home{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,#12368a,#1d4ed8 65%,#3b82f6);color:#fff;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 7px 16px rgba(29,78,216,.20);transition:.22s}
-.btn-home:hover{color:#fff;transform:translateY(-2px);box-shadow:0 11px 22px rgba(29,78,216,.28)}
-@media(max-width:600px){.header-card{flex-wrap:wrap}.header-actions{width:100%;margin-left:64px}.btn-home{width:100%}}
-.form-card,.table-container{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 36px rgba(11,42,111,.075);overflow:hidden}
-.form-card{padding:25px;margin-bottom:24px}
-.form-card label{display:flex;align-items:center;gap:7px;margin-bottom:8px;color:var(--ink-700);font-size:12px;font-weight:800}
-.form-card label i{color:var(--blue-600)}
-.form-card .form-control,.form-card .form-select{min-height:42px;padding:9px 13px;border:1px solid #dce6f6;border-radius:10px;background:#f8fbff;color:var(--ink-900);font-size:13px;box-shadow:none}
-.form-card .form-control:focus,.form-card .form-select:focus{border-color:var(--blue-500);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.10)}
-.btn-generate{position:absolute;right:4px;top:4px;bottom:4px;padding:0 12px;border:0;border-radius:7px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:800;transition:.2s}
-.btn-generate:hover{background:#bfdbfe}
-.btn-create{width:100%;height:43px;display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:10px;background:linear-gradient(135deg,#12368a,#1d4ed8 65%,#3b82f6);color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 18px rgba(29,78,216,.22);transition:.22s}
-.btn-create:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(29,78,216,.3);color:#fff}
-.access-checkboxes{height:42px;display:flex;align-items:center;gap:18px;padding:8px 13px;border:1px solid #dce6f6;border-radius:10px;background:#f8fbff}
-.access-checkboxes label{display:flex;align-items:center;gap:7px;margin:0;color:var(--ink-700);font-size:12px;font-weight:700;cursor:pointer}
-.access-checkboxes input,.dark-access input{width:15px;height:15px;accent-color:var(--blue-600);cursor:pointer}
-.table-container{color:var(--ink-900)}
-.table-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8fbff)}
-.table-title{display:flex;align-items:center;gap:10px;margin:0;color:var(--ink-900);font-size:15px;font-weight:900;letter-spacing:.35px}
-.table-title-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#12368a,#3b82f6);color:#fff;box-shadow:0 5px 13px rgba(29,78,216,.2)}
-.table-header>.d-flex{align-items:center;gap:10px!important;flex-wrap:wrap}
-.search-box{position:relative;width:240px}
-.search-box i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8aa0c2;font-size:13px}
-.search-box input{width:100%;height:36px;padding:7px 12px 7px 35px;border:1px solid #dce6f6;border-radius:9px;background:#fff;color:var(--ink-900);font-size:12px;outline:none}
-.search-box input:focus{border-color:var(--blue-500);box-shadow:0 0 0 3px rgba(37,99,235,.09)}
-.search-box input::placeholder{color:#9aabc5}
-.count-badge{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#eff6ff;color:var(--blue-700);font-size:10px;font-weight:900;white-space:nowrap}
-.count-badge .dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.1)}
-.table-responsive{width:100%}
-.table-dark-custom{width:100%;margin:0;border-collapse:separate;border-spacing:0;color:var(--ink-900);background:#fff}
-.table-dark-custom th{padding:15px 16px;border-bottom:1px solid #e4ecf8;background:#f4f8ff;color:#64789c;text-align:center;font-size:10px;font-weight:900;letter-spacing:.75px;text-transform:uppercase;white-space:nowrap}
-.table-dark-custom th:first-child{text-align:left;padding-left:22px}
-.table-dark-custom td{padding:15px 16px;border-bottom:1px solid #edf2fa;vertical-align:middle;text-align:center;font-size:12px;background:#fff}
-.table-dark-custom td:first-child{padding-left:22px}
-.table-dark-custom tbody tr:last-child td{border-bottom:0}
-.table-dark-custom tbody tr:hover td{background:#f8fbff}
-.user-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #dbeafe;border-radius:999px;background:#eff6ff;color:#17439b;font-size:11px;font-weight:800}
-.user-pill i{color:#3b82f6}
-.text-you{display:inline-flex;margin-left:6px;padding:4px 7px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:9px;font-weight:900}
-.badge-role,.badge-status{display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:.55px;border:1px solid transparent}
-.role-admin{background:#fff7e6;color:#b77906;border-color:#fde2a7}
-.role-user{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
-.status-active{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
-.status-inactive{background:#fff1f2;color:#be123c;border-color:#fecdd3}
-.dark-access{display:flex;justify-content:center;gap:6px;margin-top:6px;flex-wrap:wrap}
-.dark-access label{display:flex;align-items:center;gap:5px;margin:0;padding:5px 8px;border:1px solid #dbeafe;border-radius:7px;background:#f8fbff;color:#486184;font-size:10px;font-weight:700;cursor:pointer;transition:.2s}
-.dark-access label:hover{border-color:#93c5fd;background:#eff6ff}
-.dark-access input{width:13px;height:13px;margin:0}
-.action-select{display:inline-block;width:100%;max-width:132px;padding:6px 9px;border:1px solid #dce6f6;border-radius:8px;background:#f8fbff;color:var(--ink-700);font-size:11px;font-weight:700}
-.btn-action-icon{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #dbe5f3;border-radius:8px;background:#fff;color:#53709a;transition:.2s;flex-shrink:0}
-.btn-action-icon:hover{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
-.btn-deactivate{padding:7px 10px;border:1px solid #fecaca;border-radius:8px;background:#fff5f5;color:#be123c;font-size:10px;font-weight:800;white-space:nowrap;transition:.2s}
-.btn-deactivate:hover{background:#e11d48;border-color:#e11d48;color:#fff}
-.pwd-input-group{display:flex;align-items:center;gap:5px}
-.pwd-input-group input{width:145px;min-width:0;padding:7px 9px;border:1px solid #dce6f6;border-radius:8px;background:#f8fbff;color:var(--ink-900);font-size:10px;outline:none}
-.pwd-input-group input:focus{border-color:var(--blue-500);background:#fff}
-.text-muted{color:var(--ink-500)!important}
-.alert{border-radius:12px!important;font-size:13px}
-.table-container>.p-3{border-color:var(--line)!important;background:#fbfdff}
-.pagination{justify-content:center;gap:4px;margin:0}
-.pagination .page-link{border:1px solid #dce6f6;border-radius:8px!important;color:var(--blue-700);font-size:12px}
-.pagination .active>.page-link{border-color:var(--blue-600);background:var(--blue-600);color:#fff}
-@media(max-width:900px){.container{padding:22px 14px 40px!important}.table-header{align-items:flex-start}.table-header>.d-flex{width:100%}.search-box{flex:1;width:auto}.pwd-input-group input{width:115px}}
-@media(max-width:600px){.header-card{padding:19px;align-items:flex-start}.header-icon{width:46px;height:46px;flex-basis:46px;font-size:19px}.header-title{font-size:21px}.form-card{padding:17px}.table-header{padding:15px}.table-header>.d-flex{align-items:stretch}.count-badge{justify-content:center}.table-dark-custom{min-width:850px}.access-checkboxes{height:auto;min-height:42px;flex-wrap:wrap}.btn-deactivate{padding:6px 8px}}
-</style>
+        :root {
+            --ink-900: #17233d;
+            --ink-700: #344563;
+            --ink-500: #718096;
+            --blue: #315efb;
+            --surface: rgba(255,255,255,.9);
+            --border: rgba(148,163,184,.22);
+            --shadow: 0 18px 50px rgba(30,55,100,.09);
+        }
 
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, sans-serif;
+            color: var(--ink-900);
+            background:
+                radial-gradient(circle at 10% 10%, rgba(49,94,251,.10), transparent 28%),
+                radial-gradient(circle at 90% 15%, rgba(14,165,164,.10), transparent 25%),
+                #f4f7fc;
+        }
+
+        .aurora-bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        .aurora-blob {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: .16;
+        }
+
+        .b1 { background: #315efb; top: -120px; left: -100px; }
+        .b2 { background: #0ea5a4; top: 35%; right: -150px; }
+        .b3 { background: #8b5cf6; bottom: -180px; left: 35%; }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: .22;
+            background-image:
+                linear-gradient(rgba(100,116,139,.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100,116,139,.08) 1px, transparent 1px);
+            background-size: 35px 35px;
+        }
+
+        /* PAGE */
+
+        .page-container {
+            max-width: 1450px;
+            margin: 35px auto;
+            padding: 0 4%;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 7px;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--ink-500);
+            font-size: 13px;
+        }
+
+        .heading-icon {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            border-radius: 17px;
+            color: white;
+            font-size: 23px;
+            background: linear-gradient(135deg,#315efb,#0ea5a4);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 350px minmax(0,1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,.8);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(15px);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 21px 23px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .card-header p {
+            margin: 6px 0 0;
+            color: var(--ink-500);
+            font-size: 11.5px;
+        }
+
+        .card-body { padding: 23px; }
+
+        .form-group { margin-bottom: 17px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink-700);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #e0e6ef;
+            border-radius: 11px;
+            outline: none;
+            background: white;
+            color: var(--ink-900);
+            font-family: inherit;
+            font-size: 12.5px;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(49,94,251,.10);
+        }
+
+        .permissions-box {
+            padding: 15px;
+            border: 1px solid #e5eaf2;
+            border-radius: 13px;
+            background: #f8faff;
+            margin-bottom: 17px;
+        }
+
+        .permissions-title {
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 13px;
+        }
+
+        .permission-line {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 10px 0;
+            font-size: 12px;
+            color: var(--ink-700);
+        }
+
+        .permission-line input {
+            accent-color: var(--blue);
+            width: 15px;
+            height: 15px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            border: none;
+            border-radius: 11px;
+            padding: 13px;
+            color: white;
+            background: linear-gradient(135deg,#315efb,#2448d8);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-primary:hover { transform: translateY(-2px); }
+
+        .table-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 270px;
+        }
+
+        .search-box i {
+            position: absolute;
+            top: 50%;
+            left: 13px;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 11px 12px 11px 35px;
+            border: 1px solid #e0e6ef;
+            border-radius: 10px;
+            outline: none;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        thead th {
+            padding: 14px 12px;
+            background: #f5f7fc;
+            color: #718096;
+            font-size: 10px;
+            font-weight: 800;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        tbody td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 11.5px;
+            color: var(--ink-700);
+            vertical-align: middle;
+        }
+
+        tbody tr:hover { background: #f8faff; }
+
+        .user-name { font-weight: 800; color: var(--ink-900); }
+
+        .role-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #edf2ff;
+            color: #315efb;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .status-active { background: #e7f8ef; color: #16834a; }
+        .status-inactive { background: #fff0f0; color: #dc3545; }
+
+        .btn-action {
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: .2s;
+        }
+
+        .btn-toggle { background: #edf2ff; color: #315efb; }
+        .btn-toggle:hover { background: #315efb; color: white; }
+
+        .password-form {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .password-form input {
+            width: 110px;
+            padding: 8px;
+            border: 1px solid #e0e6ef;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .btn-password { background: #e9f8f7; color: #0e8884; }
+
+        .empty-state {
+            padding: 35px;
+            text-align: center;
+            color: var(--ink-500);
+            font-size: 13px;
+        }
+
+        .alert {
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            color: #176b42;
+            background: #e7f8ef;
+            border: 1px solid #c9eed9;
+        }
+
+        .alert-danger {
+            color: #a52834;
+            background: #fff0f0;
+            border: 1px solid #f5d0d3;
+        }
+
+        .text-muted { color: var(--ink-500); font-size: 11px; }
+
+        @media(max-width:1050px) {
+            .content-grid { grid-template-columns: 1fr; }
+        }
+
+        @media(max-width:760px) {
+            .navbar-inner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .nav-right { justify-content: flex-start; width: 100%; }
+            .page-heading h1 { font-size: 22px; }
+            .table-tools { align-items: stretch; flex-direction: column; }
+            .search-box { width: 100%; }
+        }
+    </style>
 </head>
 
 <body>
 
 
+<div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob b1"></div>
+    <div class="aurora-blob b2"></div>
+    <div class="aurora-blob b3"></div>
+</div>
 
-<div class="container" style="max-width: 1400px; padding-bottom: 50px;">
+<div class="grid-overlay" aria-hidden="true"></div>
 
+{{-- NAVBAR COMMUNE --}}
+@include('partials.topbar')
 
+<main class="page-container">
 
-    <!-- En-tête Administration -->
-
-    <div class="header-card">
-
-        <div class="header-icon">
-
-            <i class="fa-solid fa-user-shield"></i>
-
-        </div>
-
+    <div class="page-heading">
         <div>
-
-            <h1 class="header-title">Administration</h1>
-
-            <p class="header-subtitle">Créez les profils des utilisateurs, attribuez les accès (Kyntus/Tesseo) et gérez leurs statuts.</p>
-
+            <h1>Gestion des utilisateurs</h1>
+            <p>Gérez les comptes, les rôles et les autorisations d'accès.</p>
         </div>
-
-        <div class="header-actions">
-            <a href="{{ route('dashboard') }}" class="btn-home">
-                <i class="fa-solid fa-house"></i>
-                Retour à l'accueil
-            </a>
+        <div class="heading-icon">
+            <i class="fa-solid fa-users-gear"></i>
         </div>
-
     </div>
 
-
-
-    <!-- Messages -->
-
     @if(session('success'))
-
-        <div class="alert alert-success border-0 shadow-sm mb-4" style="border-radius:12px;">
-
-            <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
-
+        <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            {{ session('success') }}
         </div>
+    @endif
 
+    @if(session('error'))
+        <div class="alert alert-danger">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            {{ session('error') }}
+        </div>
     @endif
 
     @if($errors->any())
-
-        <div class="alert alert-danger border-0 shadow-sm mb-4" style="border-radius:12px;">
-
-            <i class="fa-solid fa-circle-exclamation me-2"></i> {{ $errors->first() }}
-
+        <div class="alert alert-danger">
+            <strong>Veuillez corriger les erreurs suivantes :</strong>
+            <ul style="margin:8px 0 0;padding-left:20px;">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
-
     @endif
 
+    <div class="content-grid">
 
+        {{-- AJOUT UTILISATEUR --}}
+        <section class="card">
+            <div class="card-header">
+                <h2>
+                    <i class="fa-solid fa-user-plus" style="color:#315efb;margin-right:7px;"></i>
+                    Ajouter un utilisateur
+                </h2>
+                <p>Créer un nouveau compte et définir ses autorisations.</p>
+            </div>
 
-    <!-- Formulaire de création -->
+            <div class="card-body">
+                <form action="{{ route('admin.users.store') }}" method="POST">
+                    @csrf
 
-    <div class="form-card">
-
-        <form method="POST" action="{{ route('admin.users.store') }}">
-
-            @csrf
-
-            <div class="row g-3 align-items-end">
-
-                <div class="col-md-3">
-
-                    <label><i class="fa-solid fa-user"></i> Nom d'utilisateur</label>
-
-                    <input class="form-control" name="name" value="{{ old('name') }}" placeholder="ex. mohamed.a" required>
-
-                </div>
-
-
-
-                <div class="col-md-3">
-
-                    <label><i class="fa-solid fa-key"></i> Mot de passe</label>
-
-                    <div class="position-relative">
-
-                        <input class="form-control" type="text" name="password" id="new_password" minlength="8" placeholder="8 caractères minimum" required style="padding-right: 90px;">
-
-                        <button type="button" class="btn-generate" onclick="generatePassword()">Générer</button>
-
+                    <div class="form-group">
+                        <label for="name">Nom complet</label>
+                        <input type="text" id="name" name="name"
+                               class="form-control" value="{{ old('name') }}"
+                               placeholder="Nom de l'utilisateur" required>
                     </div>
 
-                </div>
-
-
-
-                <div class="col-md-2">
-
-                    <label><i class="fa-solid fa-user-tag"></i> Rôle</label>
-
-                    <select class="form-select" name="role" id="new-role">
-
-                        <option value="viewer">Utilisateur</option>
-
-                        <option value="admin">Admin</option>
-
-                    </select>
-
-                </div>
-
-
-
-                <div class="col-md-4">
-
-                    <label><i class="fa-solid fa-building"></i> Accès Entreprises</label>
-
-                    <div class="access-checkboxes" id="new-permissions">
-
-                        <label><input type="checkbox" name="can_kyntus" value="1"> Kyntus</label>
-
-                        <label><input type="checkbox" name="can_tesseo" value="1"> Tesseo</label>
-
+                    <div class="form-group">
+                        <label for="email">Adresse e-mail</label>
+                        <input type="email" id="email" name="email"
+                               class="form-control" value="{{ old('email') }}"
+                               placeholder="exemple@email.com" required>
                     </div>
 
-                    <span class="text-muted mt-1 d-none" id="admin-note" style="font-size:11px;">Les admins ont tous les accès par défaut.</span>
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <input type="password" id="password" name="password"
+                               class="form-control" placeholder="Mot de passe"
+                               minlength="10" required>
+                    </div>
 
-                </div>
+                    <div class="form-group">
+                        <label for="role">Rôle</label>
+                        <select name="role" id="role" class="form-control" required>
+                            <option value="viewer">Utilisateur</option>
+                            <option value="admin">Administrateur</option>
+                        </select>
+                    </div>
 
+                    <div class="permissions-box">
+                        <div class="permissions-title">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            Autorisations des entreprises
+                        </div>
 
+                        <label class="permission-line">
+                            <input type="checkbox" name="can_kyntus" value="1">
+                            <i class="fa-solid fa-building"></i>
+                            Accès Kyntus
+                        </label>
 
-                <!-- Champs cachés pour la confirmation -->
+                        <label class="permission-line">
+                            <input type="checkbox" name="can_tesseo" value="1">
+                            <i class="fa-solid fa-city"></i>
+                            Accès Tesseo
+                        </label>
 
-                <input type="hidden" name="password_confirmation" id="pwd_confirm">
+                        <small class="text-muted">
+                            L'administrateur possède automatiquement les deux accès.
+                        </small>
+                    </div>
 
-
-
-                <div class="col-12 mt-4">
-
-                    <button type="submit" class="btn-create">
-
-                        <i class="fa-solid fa-user-plus"></i> Créer le profil
-
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-plus"></i>
+                        Créer l'utilisateur
                     </button>
+                </form>
+            </div>
+        </section>
 
+        {{-- LISTE UTILISATEURS --}}
+        <section class="card">
+            <div class="card-header">
+                <h2>
+                    <i class="fa-solid fa-users" style="color:#315efb;margin-right:7px;"></i>
+                    Liste des utilisateurs
+                </h2>
+                <p>Consultez et gérez les comptes existants.</p>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-tools">
+                    <div class="text-muted">
+                        <i class="fa-solid fa-database"></i>
+                        {{ $users->total() ?? $users->count() }} utilisateur(s)
+                    </div>
+
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="userSearch"
+                               placeholder="Rechercher un utilisateur...">
+                    </div>
                 </div>
 
+                <div class="table-responsive">
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Rôle</th>
+                                <th>Entreprises</th>
+                                <th>Statut</th>
+                                <th>Modifier</th>
+                                <th>Mot de passe</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        @forelse($users as $user)
+                            <tr>
+                                <td>
+                                    <div class="user-name">{{ $user->name }}</div>
+                                    <div class="text-muted">{{ $user->email }}</div>
+                                </td>
+
+                                <td>
+                                    <span class="role-badge">
+                                        {{ $user->role === 'admin' ? 'Administrateur' : 'Utilisateur' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if($user->role === 'admin')
+                                        <span class="role-badge">Kyntus</span>
+                                        <span class="role-badge">Tesseo</span>
+                                    @else
+                                        @if($user->can_kyntus)
+                                            <span class="role-badge">Kyntus</span>
+                                        @endif
+
+                                        @if($user->can_tesseo)
+                                            <span class="role-badge">Tesseo</span>
+                                        @endif
+
+                                        @if(!$user->can_kyntus && !$user->can_tesseo)
+                                            <span class="text-muted">Aucun accès</span>
+                                        @endif
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if($user->is_active)
+                                        <span class="status-badge status-active">Actif</span>
+                                    @else
+                                        <span class="status-badge status-inactive">Inactif</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <form action="{{ route('admin.users.update', $user->id) }}"
+                                          method="POST">
+                                        @csrf
+                                        @method('PUT')
+
+                                        <select name="role" class="form-control"
+                                                style="width:135px;margin-bottom:7px;">
+                                            <option value="viewer"
+                                                {{ $user->role !== 'admin' ? 'selected' : '' }}>
+                                                Utilisateur
+                                            </option>
+                                            <option value="admin"
+                                                {{ $user->role === 'admin' ? 'selected' : '' }}>
+                                                Administrateur
+                                            </option>
+                                        </select>
+
+                                        <label class="permission-line">
+                                            <input type="checkbox" name="can_kyntus" value="1"
+                                                {{ $user->can_kyntus ? 'checked' : '' }}>
+                                            Kyntus
+                                        </label>
+
+                                        <label class="permission-line">
+                                            <input type="checkbox" name="can_tesseo" value="1"
+                                                {{ $user->can_tesseo ? 'checked' : '' }}>
+                                            Tesseo
+                                        </label>
+
+                                        <button type="submit" class="btn-action btn-toggle">
+                                            <i class="fa-solid fa-floppy-disk"></i>
+                                            Enregistrer
+                                        </button>
+                                    </form>
+                                </td>
+
+                                <td>
+                                    <form action="{{ route('admin.users.password', $user->id) }}"
+                                          method="POST" class="password-form">
+                                        @csrf
+                                        @method('PUT')
+
+                                        <input type="password" name="password"
+                                               placeholder="Nouveau mot de passe"
+                                               minlength="10" required>
+
+                                        <button type="submit" class="btn-action btn-password"
+                                                title="Modifier le mot de passe">
+                                            <i class="fa-solid fa-key"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="fa-solid fa-users-slash"
+                                           style="font-size:30px;margin-bottom:12px;display:block;"></i>
+                                        Aucun utilisateur trouvé.
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                @if(method_exists($users, 'links'))
+                    <div style="margin-top:20px;">
+                        {{ $users->links() }}
+                    </div>
+                @endif
+
             </div>
-
-            <div class="mt-3 text-muted" style="font-size: 12.5px;">
-
-                <i class="fa-solid fa-circle-info text-primary me-1"></i> Notez le mot de passe avant de créer le profil : il est enregistré chiffré et ne pourra plus être affiché.
-
-            </div>
-
-        </form>
+        </section>
 
     </div>
-
-
-
-    <!-- Tableau des utilisateurs -->
-
-    <div class="table-container">
-
-        <div class="table-header">
-
-            <h2 class="table-title">
-
-                <div class="table-title-icon"><i class="fa-solid fa-users"></i></div>
-
-                UTILISATEURS
-
-            </h2>
-
-            <div class="d-flex gap-3">
-
-                <div class="search-box">
-
-                    <i class="fa-solid fa-magnifying-glass"></i>
-
-                    <input type="text" id="searchInput" placeholder="Rechercher...">
-
-                </div>
-
-                <div class="count-badge">
-
-                    <div class="dot"></div> {{ $users->total() }} COMPTE(S)
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-
-        <div class="table-responsive">
-
-            <table class="table-dark-custom" id="usersTable">
-
-                <thead>
-
-                    <tr>
-
-                        <th>UTILISATEUR</th>
-
-                        <th>RÔLE</th>
-
-                        <th>STATUT</th>
-
-                        <th>DERNIÈRE CONNEXION</th>
-
-                        <th>ACTIONS</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                @forelse($users as $user)
-
-                    <tr>
-
-                        <!-- Utilisateur -->
-
-                        <td style="text-align: left;">
-
-                            <span class="user-pill">
-
-                                <i class="fa-solid fa-user"></i> {{ $user->name }}
-
-                            </span>
-
-                            @if($user->id === auth()->id())
-
-                                <span class="text-you">Vous</span>
-
-                            @endif
-
-                        </td>
-
-
-
-                        <!-- Rôle (avec accès Kyntus/Tesseo intégrés) -->
-
-                        <td>
-
-                            <form method="POST" action="{{ route('admin.users.update', $user) }}" class="m-0 d-flex flex-column align-items-center">
-
-                                @csrf @method('PUT')
-
-                                <input type="hidden" name="name" value="{{ $user->name }}">
-
-                                <input type="hidden" name="email" value="{{ $user->email ?? $user->name.'@local' }}">
-
-
-
-                                @php
-
-                                    $roleClass = $user->role === 'admin' ? 'role-admin' : 'role-user';
-
-                                    $roleLabel = $user->role === 'admin' ? 'ADMIN' : 'UTILISATEUR';
-
-                                @endphp
-
-
-
-                                <span class="badge-role {{ $roleClass }} mb-1">{{ $roleLabel }}</span>
-
-
-
-                                @if($user->id !== auth()->id())
-
-                                    <select class="action-select mb-2" name="role" onchange="this.form.submit()">
-
-                                        <option value="viewer" @selected($user->role === 'viewer')>Utilisateur</option>
-
-                                        <option value="admin" @selected($user->role === 'admin')>Admin</option>
-
-                                    </select>
-
-
-
-                                    <div class="dark-access">
-
-                                        <label><input type="checkbox" name="can_kyntus" value="1" @checked($user->can_kyntus) onchange="this.form.submit()"> Kyntus</label>
-
-                                        <label><input type="checkbox" name="can_tesseo" value="1" @checked($user->can_tesseo) onchange="this.form.submit()"> Tesseo</label>
-
-                                    </div>
-
-                                @else
-
-                                    <div class="dark-access">
-
-                                        <label style="opacity:0.6; cursor:not-allowed;"><input type="checkbox" checked disabled> Kyntus</label>
-
-                                        <label style="opacity:0.6; cursor:not-allowed;"><input type="checkbox" checked disabled> Tesseo</label>
-
-                                    </div>
-
-                                @endif
-
-                            </form>
-
-                        </td>
-
-
-
-                        <!-- Statut -->
-
-                        <td>
-
-                            <span class="badge-status {{ $user->is_active ? 'status-active' : 'status-inactive' }}">
-
-                                {{ $user->is_active ? 'ACTIF' : 'INACTIF' }}
-
-                            </span>
-
-                        </td>
-
-
-
-                        <!-- Dernière connexion -->
-
-                        <td style="font-size: 12px;">
-
-                            {{ $user->last_login_at ? \Carbon\Carbon::parse($user->last_login_at)->format('d/m/Y H:i') : 'Jamais' }}
-
-                            <div class="text-muted mt-1" style="font-size: 10px;">
-
-                                Créé le {{ $user->created_at ? \Carbon\Carbon::parse($user->created_at)->format('d/m/Y') : '—' }}
-
-                            </div>
-
-                        </td>
-
-
-
-                        <!-- Actions (Comme sur la photo) -->
-
-                        <td>
-
-                            <div class="d-flex justify-content-center align-items-center gap-2">
-
-                                @if($user->id !== auth()->id())
-
-                                    <!-- Désactiver -->
-
-                                    <form method="POST" action="{{ route('admin.users.toggle', $user) }}" class="m-0">
-
-                                        @csrf @method('PATCH')
-
-                                        <button type="submit" class="btn-deactivate">
-
-                                            {{ $user->is_active ? 'Désactiver' : 'Activer' }}
-
-                                        </button>
-
-                                    </form>
-
-
-
-                                    <!-- Reset Password -->
-
-                                    <form method="POST" action="{{ route('admin.users.password', $user) }}" class="m-0 pwd-input-group">
-
-                                        @csrf @method('PATCH')
-
-                                        <input type="text" name="password" placeholder="Nouveau mot de passe" minlength="8" required>
-
-                                        <input type="hidden" name="password_confirmation" class="pwd-confirm-hidden">
-
-                                        <button type="submit" class="btn-action-icon" title="Réinitialiser le mot de passe">
-
-                                            <i class="fa-solid fa-key" style="font-size: 11px;"></i>
-
-                                        </button>
-
-                                    </form>
-
-
-
-                                    <!-- Supprimer (visuel) -->
-
-                                    <button type="button" class="btn-action-icon" style="border-color: rgba(239,68,68,0.5); color: #ef4444;" title="Supprimer">
-
-                                        <i class="fa-solid fa-trash-can" style="font-size: 11px;"></i>
-
-                                    </button>
-
-                                @else
-
-                                    <span class="text-muted" style="font-size: 11px;">Aucune action</span>
-
-                                @endif
-
-                            </div>
-
-                        </td>
-
-                    </tr>
-
-                @empty
-
-                    <tr>
-
-                        <td colspan="5" class="text-center py-5 text-muted">
-
-                            <i class="fa-solid fa-users-slash fs-3 mb-2 d-block"></i>
-
-                            Aucun utilisateur.
-
-                        </td>
-
-                    </tr>
-
-                @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-
-        <!-- Pagination -->
-
-        <div class="p-3 border-top" style="border-color: var(--table-border) !important;">
-
-            {{ $users->links() }}
-
-        </div>
-
-    </div>
-
-
-
-</div>
-
-
+</main>
 
 <script>
+    document.getElementById('userSearch').addEventListener('input', function () {
+        const search = this.value.toLowerCase();
 
-    // Gestion de l'affichage Admin
-
-    const roleSelect = document.getElementById('new-role');
-
-    const permsDiv = document.getElementById('new-permissions');
-
-    const adminNote = document.getElementById('admin-note');
-
-
-
-    function updatePermissions() {
-
-        const isAdmin = roleSelect.value === 'admin';
-
-        permsDiv.style.display = isAdmin ? 'none' : 'flex';
-
-        adminNote.classList.toggle('d-none', !isAdmin);
-
-        adminNote.classList.toggle('d-block', isAdmin);
-
-    }
-
-
-
-    if(roleSelect) {
-
-        roleSelect.addEventListener('change', updatePermissions);
-
-        updatePermissions();
-
-    }
-
-
-
-    // Génération de mot de passe
-
-    function generatePassword() {
-
-        const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
-
-        let password = "";
-
-        for (let i = 0; i < 10; i++) {
-
-            password += chars.charAt(Math.floor(Math.random() * chars.length));
-
-        }
-
-        document.getElementById('new_password').value = password;
-
-        document.getElementById('pwd_confirm').value = password;
-
-    }
-
-
-
-    // Synchronisation auto du mot de passe
-
-    document.getElementById('new_password').addEventListener('input', function(e) {
-
-        document.getElementById('pwd_confirm').value = e.target.value;
-
-    });
-
-
-
-    // Synchronisation pour les resets dans le tableau
-
-    document.querySelectorAll('.pwd-input-group input[name="password"]').forEach(input => {
-
-        input.addEventListener('input', function(e) {
-
-            const confirmInput = e.target.nextElementSibling;
-
-            if(confirmInput && confirmInput.classList.contains('pwd-confirm-hidden')) {
-
-                confirmInput.value = e.target.value;
-
-            }
-
+        document.querySelectorAll('#usersTable tbody tr').forEach(function (row) {
+            row.style.display = row.innerText.toLowerCase().includes(search) ? '' : 'none';
         });
-
     });
-
-
-
-    // Recherche
-
-    document.getElementById('searchInput').addEventListener('keyup', function() {
-
-        const value = this.value.toLowerCase();
-
-        const rows = document.querySelectorAll('#usersTable tbody tr');
-
-        rows.forEach(row => {
-
-            row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
-
-        });
-
-    });
-
 </script>
 
 </body>
-
 </html>
