@@ -147,6 +147,9 @@
             @if($canTesseo)
                 <a href="{{ route('exports.index', ['societe' => 'tesseo']) }}"><i class="fa-solid fa-city"></i> Tesseo</a>
             @endif
+            @if($canKyntus || $canTesseo)
+                <a href="{{ route('suivi.index', ['societe' => $canKyntus ? 'kyntus' : 'tesseo']) }}"><i class="fa-solid fa-table-list"></i> Suivi mensuel</a>
+            @endif
             @if($isAdmin)
                 <a href="{{ route('admin.users.index') }}"><i class="fa-solid fa-users-gear"></i> Utilisateurs</a>
             @endif

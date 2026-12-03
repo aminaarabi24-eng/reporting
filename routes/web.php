@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\SuiviController;
 
 Route::get('/', function () {
     return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
@@ -25,6 +26,9 @@ Route::middleware(['auth', 'access'])->group(function () {
     // Les utilisateurs voient uniquement le dashboard (6 cartes + courbe).
     Route::get('/exports', [ExportController::class, 'index'])->name('exports.index');
 
+    // Suivi mensuel (RACC / SAV / PRESTA) : lecture pour tous les utilisateurs autorisés.
+    Route::get('/suivi', [SuiviController::class, 'index'])->name('suivi.index');
+
     // Administration des comptes : ADMIN uniquement.
     Route::middleware('access:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/utilisateurs', [AdminUserController::class, 'index'])->name('users.index');
@@ -36,6 +40,7 @@ Route::middleware(['auth', 'access'])->group(function () {
 
     // Actions sensibles et archives : ADMIN uniquement.
     Route::middleware('access:admin')->group(function () {
+        Route::post('/suivi', [SuiviController::class, 'save'])->name('suivi.save');
         Route::post('/exports', [ExportController::class, 'store'])->name('exports.store');
         Route::post('/exports/{batch}/calcul', [ExportController::class, 'saveCalc'])->whereNumber('batch')->name('exports.calc');
         Route::get('/exports/{batch}', [ExportController::class, 'show'])->whereNumber('batch')->name('exports.show');

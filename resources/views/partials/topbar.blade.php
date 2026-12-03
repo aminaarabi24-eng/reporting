@@ -6,10 +6,15 @@
     $tbTesseo  = $tbIsAdmin || ($tbUser && ($tbUser->can_tesseo ?? false));
     $tbRole    = ['admin' => 'Administrateur', 'manager' => 'Manager'][$tbUser->role ?? ''] ?? 'Utilisateur';
 
+    // société courante pour le lien « Suivi mensuel »
+    $tbSoc = in_array(request('societe'), ['kyntus', 'tesseo'], true) ? request('societe') : ($tbKyntus ? 'kyntus' : 'tesseo');
+
     // onglet actif : passé en paramètre (home | kyntus | tesseo | users) ou détecté automatiquement
     $tbActive = $active ?? null;
     if (!$tbActive) {
-        if (request()->routeIs('admin.users.*')) {
+        if (request()->routeIs('suivi.*')) {
+            $tbActive = 'suivi';
+        } elseif (request()->routeIs('admin.users.*')) {
             $tbActive = 'users';
         } elseif (request()->routeIs('exports.*')) {
             $tbActive = request('societe') === 'tesseo' ? 'tesseo' : (request('societe') === 'kyntus' ? 'kyntus' : null);
@@ -48,7 +53,7 @@
     @media(prefers-reduced-motion:reduce){.tb-bar{animation:none;opacity:1;transform:none}}
 </style>
 
-<div class="tb-shell">
+<div class="tb-shell" @isset($tbMax) style="max-width:{{ (int) $tbMax }}px" @endisset>
     <header class="tb-bar">
         <a class="tb-brand" href="{{ url('/') }}">
             <span class="tb-brand-ico"><i class="fa-solid fa-chart-column"></i></span>
@@ -65,6 +70,9 @@
             @endif
             @if($tbTesseo)
                 <a href="{{ route('exports.index', ['societe' => 'tesseo']) }}" class="{{ $tbActive === 'tesseo' ? 'active' : '' }}"><i class="fa-solid fa-city"></i> Tesseo</a>
+            @endif
+            @if($tbKyntus || $tbTesseo)
+                <a href="{{ route('suivi.index', ['societe' => $tbSoc]) }}" class="{{ $tbActive === 'suivi' ? 'active' : '' }}"><i class="fa-solid fa-table-list"></i> Suivi mensuel</a>
             @endif
             @if($tbIsAdmin)
                 <a href="{{ route('admin.users.index') }}" class="{{ $tbActive === 'users' ? 'active' : '' }}"><i class="fa-solid fa-users-gear"></i> Utilisateurs</a>
