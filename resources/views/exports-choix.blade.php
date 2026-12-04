@@ -145,9 +145,9 @@
                 <a href="{{ route('exports.index', ['societe' => 'kyntus']) }}"><i class="fa-solid fa-building"></i> Kyntus</a>
             @endif
             @if($canTesseo)
-                <a href="{{ route('exports.index', ['societe' => 'tesseo']) }}"><i class="fa-solid fa-city"></i> Tesseo</a>
+                <a href="{{ route('exports.index', ['societe' => 'tesseo']) }}"><i class="fa-solid fa-city"></i> Tisseo</a>
             @endif
-            @if($canKyntus || $canTesseo)
+            @if($isAdmin)
                 <a href="{{ route('suivi.index', ['societe' => $canKyntus ? 'kyntus' : 'tesseo']) }}"><i class="fa-solid fa-table-list"></i> Suivi mensuel</a>
             @endif
             @if($isAdmin)
@@ -175,7 +175,7 @@
     <div class="sec-head rise" style="--d:110ms"><h3>Vos sociétés</h3><small>Sélectionnez pour ouvrir</small></div>
 
     <section class="soc-grid">
-        @foreach (['kyntus' => ['Kyntus', 'fa-building', $canKyntus], 'tesseo' => ['Tesseo', 'fa-city', $canTesseo]] as $key => [$label, $icon, $allowed])
+        @foreach (['kyntus' => ['Kyntus', 'fa-building', $canKyntus], 'tesseo' => ['Tisseo', 'fa-city', $canTesseo]] as $key => [$label, $icon, $allowed])
             @if($allowed)
                 <a class="soc {{ $key }} rise" style="--d:{{ $key === 'kyntus' ? 140 : 200 }}ms" href="{{ route('exports.index', ['societe' => $key]) }}">
             @else

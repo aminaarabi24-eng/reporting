@@ -1,4 +1,4 @@
-{{-- Barre de navigation commune (Accueil, Kyntus, Tesseo, Utilisateurs). Usage : @include('partials.topbar') --}}
+{{-- Barre de navigation commune (Accueil, Kyntus, Tisseo, Utilisateurs). Usage : @include('partials.topbar') --}}
 @php
     $tbUser    = auth()->user();
     $tbIsAdmin = $tbUser && $tbUser->role === 'admin';
@@ -69,9 +69,9 @@
                 <a href="{{ route('exports.index', ['societe' => 'kyntus']) }}" class="{{ $tbActive === 'kyntus' ? 'active' : '' }}"><i class="fa-solid fa-building"></i> Kyntus</a>
             @endif
             @if($tbTesseo)
-                <a href="{{ route('exports.index', ['societe' => 'tesseo']) }}" class="{{ $tbActive === 'tesseo' ? 'active' : '' }}"><i class="fa-solid fa-city"></i> Tesseo</a>
+                <a href="{{ route('exports.index', ['societe' => 'tesseo']) }}" class="{{ $tbActive === 'tesseo' ? 'active' : '' }}"><i class="fa-solid fa-city"></i> Tisseo</a>
             @endif
-            @if($tbKyntus || $tbTesseo)
+            @if($tbIsAdmin)
                 <a href="{{ route('suivi.index', ['societe' => $tbSoc]) }}" class="{{ $tbActive === 'suivi' ? 'active' : '' }}"><i class="fa-solid fa-table-list"></i> Suivi mensuel</a>
             @endif
             @if($tbIsAdmin)

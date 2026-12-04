@@ -5,13 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\SuiviMensuel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class SuiviController extends Controller
 {
-    private const TYPES = ['RACC', 'SAV', 'PRESTA'];
+    private const TYPES = ['RACC', 'SAV', 'PRESTA', 'B2B SAV', 'B2B RACC'];
+    private const B2B_TYPES = ['B2B SAV', 'B2B RACC'];
     private const SOCIETES = ['kyntus', 'tesseo'];
     private const ETATS = ['En cours', 'Clos', 'En attente'];
     private const OUINON = ['OUI', 'NON'];
+    private const OUINONND = ['OUI', 'NON', 'ND'];
+
+    /** Types disponibles par société : Tisseo n'a pas de B2B SAV. */
+    private function typesFor(string $societe): array
+    {
+        return $societe === 'tesseo'
+            ? array_values(array_diff(self::TYPES, ['B2B SAV']))
+            : self::TYPES;
+    }
 
     private function requireUser(): void
     {
@@ -61,7 +72,7 @@ class SuiviController extends Controller
     /** Afficher le suivi mensuel. MT ATTACHEMENT provient uniquement de la saisie manuelle. */
     public function index(Request $request)
     {
-        $this->requireUser();
+        $this->requireAdmin();
         $u = auth()->user();
 
         if ($u->role === 'admin' || $u->can_kyntus) {
@@ -89,8 +100,9 @@ class SuiviController extends Controller
             $annee = (int) date('Y');
         }
 
+        $types = $this->typesFor($societe);
         $type = strtoupper((string) $request->query('type', 'RACC'));
-        if (!in_array($type, self::TYPES, true)) {
+        if (!in_array($type, $types, true)) {
             $type = 'RACC';
         }
 
@@ -104,11 +116,14 @@ class SuiviController extends Controller
             'societe'    => $societe,
             'annee'      => $annee,
             'years'      => $years,
-            'types'      => self::TYPES,
+            'types'      => $types,
+            'b2bTypes'   => array_values(array_intersect(self::B2B_TYPES, $types)),
+            'isB2b'      => in_array($type, self::B2B_TYPES, true),
             'activeType' => $type,
             'saved'      => $saved,
             'etats'      => self::ETATS,
             'ouinon'     => self::OUINON,
+            'ouinonnd'   => self::OUINONND,
             'canEdit'    => $u->role === 'admin',
         ]);
     }
@@ -118,52 +133,51 @@ class SuiviController extends Controller
     {
         $this->requireAdmin();
 
-        $clean = static function ($value) {
-            return str_replace(
-                [' ', "\xc2\xa0", "\xe2\x80\xaf", '€'],
-                '',
-                (string) $value
-            );
-        };
-
         $rows = (array) $request->input('rows', []);
-        foreach ($rows as $month => $row) {
-            foreach (['mt_attachement', 'montant_facture', 'delta_vf'] as $field) {
-                $rows[$month][$field] = $clean($row[$field] ?? '');
-            }
-        }
-        $request->merge(['rows' => $rows]);
 
         $request->validate([
             'societe' => ['required', 'in:kyntus,tesseo'],
-            'type' => ['required', 'in:RACC,SAV,PRESTA'],
+            'type' => ['required', Rule::in(self::TYPES)],
             'annee' => ['required', 'integer', 'between:2000,2100'],
             'rows' => ['required', 'array'],
-            'rows.*.mt_attachement' => ['nullable', 'regex:/^-?\d{1,13}([.,]\d{1,2})?$/'],
-            'rows.*.montant_facture' => ['nullable', 'regex:/^-?\d{1,13}([.,]\d{1,2})?$/'],
-            'rows.*.delta_vf' => ['nullable', 'regex:/^-?\d{1,13}([.,]\d{1,2})?$/'],
+            'rows.*.mt_attachement' => ['nullable', 'string', 'max:100'],
+            'rows.*.montant_facture' => ['nullable', 'string', 'max:100'],
+            'rows.*.delta_vf' => ['nullable', 'string', 'max:100'],
+            'rows.*.delta_lie' => ['nullable', 'string', 'max:100'],
+            'rows.*.delta_wsf' => ['nullable', 'string', 'max:100'],
             'rows.*.cq' => ['nullable', 'string', 'max:20'],
             'rows.*.pct_validation' => ['nullable', 'string', 'max:20'],
-            'rows.*.mt90_compta' => ['nullable', 'in:' . implode(',', self::OUINON)],
+            'rows.*.mt90_compta' => ['nullable', Rule::in(self::OUINONND)],
             'rows.*.ref_facture_90' => ['nullable', 'string', 'max:100'],
-            'rows.*.mt_delta_facture' => ['nullable', 'in:' . implode(',', self::OUINON)],
+            'rows.*.mt_delta_facture' => ['nullable', 'string', 'max:50'],
+            'rows.*.mt_delta_wsf_facture' => ['nullable', 'string', 'max:50'],
+            'rows.*.ref_facture_delta_wsf' => ['nullable', 'string', 'max:100'],
+            'rows.*.numero_commande_wsf' => ['nullable', 'string', 'max:100'],
             'rows.*.ref_facture_delta' => ['nullable', 'string', 'max:100'],
             'rows.*.numero_commande' => ['nullable', 'string', 'max:100'],
-        ], [
-            'rows.*.mt_attachement.regex' => 'MT ATTACHEMENT invalide. Exemple : 3559778,73.',
-            'rows.*.montant_facture.regex' => 'Montant facturé invalide.',
-            'rows.*.delta_vf.regex' => 'DELTA VF invalide.',
         ]);
 
         $societe = $this->checkSociete((string) $request->input('societe'));
         $type = (string) $request->input('type');
+        abort_unless(in_array($type, $this->typesFor($societe), true), 422, 'Type non disponible pour cette société.');
         $annee = (int) $request->input('annee');
 
+        // Montants : nombre OU texte libre (ex. « TRAITEMENT KYN »).
+        // Un nombre est enregistré en format standard (3272156.63), un texte tel quel.
         $num = static function ($value) {
-            if ($value === null || $value === '') {
+            if ($value === null) {
                 return null;
             }
-            return (float) str_replace(',', '.', (string) $value);
+            $text = trim((string) $value);
+            if ($text === '') {
+                return null;
+            }
+            $compact = str_replace([' ', "\xc2\xa0", "\xe2\x80\xaf", '€'], '', $text);
+            $compact = str_replace(',', '.', $compact);
+            if (preg_match('/^-?\d{1,13}(\.\d{1,2})?$/', $compact)) {
+                return $compact;
+            }
+            return $text;
         };
 
         $txt = static function ($value) {
@@ -173,23 +187,36 @@ class SuiviController extends Controller
             return trim((string) $value);
         };
 
-        DB::transaction(function () use ($rows, $societe, $type, $annee, $num, $txt) {
+        $isB2b = in_array($type, self::B2B_TYPES, true);
+
+        DB::transaction(function () use ($rows, $societe, $type, $annee, $num, $txt, $isB2b) {
             for ($month = 1; $month <= 12; $month++) {
                 $row = $rows[$month] ?? [];
 
                 $montantFacture = $num($row['montant_facture'] ?? null);
                 $deltaVf = $num($row['delta_vf'] ?? null);
+                $deltaLie = $num($row['delta_lie'] ?? null);
+                $deltaWsf = $num($row['delta_wsf'] ?? null);
 
-                // État automatique : les deux montants = Clos ; montant facturé seul = En cours.
-                $etat = $montantFacture !== null && $deltaVf !== null
-                    ? 'Clos'
-                    : ($montantFacture !== null ? 'En cours' : null);
+                if ($isB2b) {
+                    // B2B : DELTA LIE + DELTA WSF = Clos ; un seul = En cours.
+                    $etat = $deltaLie !== null && $deltaWsf !== null
+                        ? 'Clos'
+                        : (($deltaLie !== null || $deltaWsf !== null) ? 'En cours' : null);
+                } else {
+                    // État automatique : les deux montants = Clos ; montant facturé seul = En cours.
+                    $etat = $montantFacture !== null && $deltaVf !== null
+                        ? 'Clos'
+                        : ($montantFacture !== null ? 'En cours' : null);
+                }
 
                 $data = [
                     // MT ATTACHEMENT saisi manuellement, sans lecture des exports.
                     'mt_attachement' => $num($row['mt_attachement'] ?? null),
                     'montant_facture' => $montantFacture,
                     'delta_vf' => $deltaVf,
+                    'delta_lie' => $deltaLie,
+                    'delta_wsf' => $deltaWsf,
                     'etat' => $etat,
                     'cq' => $txt($row['cq'] ?? null),
                     'pct_validation' => $txt($row['pct_validation'] ?? null),
@@ -198,6 +225,9 @@ class SuiviController extends Controller
                     'mt_delta_facture' => $txt($row['mt_delta_facture'] ?? null),
                     'ref_facture_delta' => $txt($row['ref_facture_delta'] ?? null),
                     'numero_commande' => $txt($row['numero_commande'] ?? null),
+                    'mt_delta_wsf_facture' => $txt($row['mt_delta_wsf_facture'] ?? null),
+                    'ref_facture_delta_wsf' => $txt($row['ref_facture_delta_wsf'] ?? null),
+                    'numero_commande_wsf' => $txt($row['numero_commande_wsf'] ?? null),
                 ];
 
                 $key = [
